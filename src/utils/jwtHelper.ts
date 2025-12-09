@@ -1,0 +1,30 @@
+import jwt from 'jsonwebtoken';
+import { JWTPayload } from '../entities/Auth';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-key';
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
+
+export class JWTHelper {
+  static generate(payload: JWTPayload): string {
+    return jwt.sign(payload, JWT_SECRET, {
+      expiresIn: JWT_EXPIRES_IN,
+    } as jwt.SignOptions);
+  }
+
+  static verify(token: string): JWTPayload | null {
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload;
+      return decoded;
+    } catch {
+      return null;
+    }
+  }
+
+  static decode(token: string): JWTPayload | null {
+    try {
+      return jwt.decode(token) as JWTPayload;
+    } catch {
+      return null;
+    }
+  }
+}

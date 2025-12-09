@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String    @id @default(uuid())
+  email             String    @unique
+  name              String
+  password          String?
+  googleId          String?   @unique
+  isEmailVerified   Boolean   @default(false)
+  emailVerifyToken  String?   @unique
+  resetPasswordToken String?  @unique
+  resetPasswordExpires DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  events            Event[]
+
+  @@map("users")
+}
+
+model Event {
+  id                   String      @id @default(uuid())
+  name                 String
+  description          String?
+  date                 DateTime
+  time                 String
+  location             String
+  slug                 String      @unique
+  status               EventStatus @default(ACTIVE)
+  confirmationDeadline DateTime?
+  userId               String
+  user                 User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  guests               Guest[]
+
+  @@map("events")
+}
+
+model Guest {
+  id          String      @id @default(uuid())
+  name        String
+  email       String?
+  phone       String?
+  code        String      @unique
+  status      GuestStatus @default(PENDING)
+  eventId     String
+  event       Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  confirmedAt DateTime?
+  checkedInAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  companionId String?     @unique
+  companion   Guest?      @relation("Companion", fields: [companionId], references: [id], onDelete: SetNull)
+  mainGuest   Guest?      @relation("Companion")
+
+  @@map("guests")
+}
+
+enum GuestStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+}
+
+enum EventStatus {
+  ACTIVE
+  CANCELLED
+  COMPLETED
+}
